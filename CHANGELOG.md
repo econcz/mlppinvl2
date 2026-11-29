@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] – 2026-11-28
+
+The first release: the MATLAB implementation of pylppinv 5.0.0 and rlppinv 3.0.0 at α = 1 on mclspl2 1.0.0 (also GNU Octave, tested with 11.3), after Stata's lppinvl2 2.0.0; the full version for every α is mlppinv 1.0.0 (Stata's lppinv). The preparation of version 1.0.0 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.
+
+### Added
+
+- `lppinvl2`: linear programs (A_ub·x ≤ b_ub, A_eq·x = b_eq, x ≥ 0 or other bounds) in the canonical form of CLSP with signed inequality slacks, rows with b_ub = Inf dropped, and `replace_value`; `A_ub`, `b_ub`, `A_eq` and `b_eq` must be real numeric arrays.
+- Test suite `tests/test_mlppinvl2.m` (19 tests; references of pylppinv 5.0.0).
