@@ -1,7 +1,7 @@
 # mlppinvl2 — Linear Programming via Regularized Least Squares for MATLAB (α = 1)
 
 **Linear Programming via Regularized Least Squares (LPPinv)** is a two-step estimation method that reformulates linear programs as structured least-squares problems. Based on the [Convex Least Squares Programming (CLSP)](https://github.com/econcz/mclspl2 "Convex Least Squares Programming") framework (MATLAB package [mclspl2](https://github.com/econcz/mclspl2)), LPPinv solves linear inequality, equality and bound constraints by (1) constructing a canonical constraint system and computing a pseudoinverse projection, enforcing the bounds on the variables and the signs of the inequality slacks by bounded-variable least squares, followed by (2) a convex-programming correction stage that selects, among the equally well-fitting solutions, the one closest to the pseudoinverse estimate in the L2 norm (Ridge, i.e. α = 1, solved exactly without toolboxes).
-LPPinv is intended for **underdetermined**, **ill-posed** and **infeasible** linear problems, for which standard solvers fail or return no solution: if the constraints are feasible, LPPinv returns a feasible point (for the default α = 1, the one of minimum norm); if they are not, it returns the least-squares compromise between the constraint rows. Please note that the objective `'c'` is accepted for compatibility with the Python package (and `scipy.optimize.linprog`) but is **not optimized**: LPPinv is not an LP solver (see [Example 1](#1-lppinv-vs-an-lp-solver) and [Limitations](#limitations)).
+LPPinv is intended for **underdetermined**, **ill-posed** and **infeasible** linear problems, for which an LP solver returns one of many optimal vertices (determined by the objective) or, if the constraints are infeasible, no solution: if the constraints are feasible (within the numerical rank of `A`; see Limitations), LPPinv returns a feasible point (for the default α = 1, the one of minimum norm); if they are not, it returns the least-squares compromise between the constraint rows. Please note that the objective `'c'` is accepted for compatibility with the Python package (and `scipy.optimize.linprog`) but is **not optimized**: LPPinv is not an LP solver (see [Example 1](#1-lppinv-vs-an-lp-solver) and [Limitations](#limitations)).
 
 Version 1.0.0 of mlppinvl2 implements the methodology of version 5.0.0 of the Python package [pylppinv](https://github.com/econcz/pylppinv) and version 3.0.0 of the R package [rlppinv](https://cran.r-project.org/package=rlppinv) at α = 1 on top of [mclspl2](https://github.com/econcz/mclspl2) 1.0.0, like Stata's `lppinvl2`; it requires no toolboxes and also runs in GNU Octave (tested with 11.3; Octave 7 is not supported, see mclspl2). The full version (every α, Optimization Toolbox) is [mlppinv](https://github.com/econcz/mlppinv). The [MATLAB-specific differences](#matlab-specific-differences) are listed below. All calculations use double precision. Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -48,7 +48,7 @@ lb ≤ x ≤ ub   (bounds, x ≥ 0 by default),      s ≥ 0   (slack_sign = tru
 
 In the notation of mclspl2, LPPinv solves a general problem (`'problem', ''`) with `C` = [`A_ub`; `A_eq`], `S` = [I; 0] (S_ii = +1 encodes "≤"), no model rows (`M`), `bounds` on x and `'slack_sign', true`. Rows with `b_ub` = `Inf` impose no restriction and are dropped together with their slacks; `b_ub` = `-Inf` (no x satisfies the row) and an infinite `b_eq` raise an `mlppinvl2:input` error. x is returned as `model.x` and s as `model.y`. The bounds and the signs of the slacks are passed to mclspl2 and enforced exactly in both steps (as in pylppinv 5.0.0; earlier versions of pylppinv and rlppinv appended the bounds as additional constraint rows and replaced out-of-bound values by `'replace_value'` afterwards).
 
-Please note that the rows of `A` are fitted *in least squares*, as in mclspl2: if the constraints are feasible, they are met (up to the numerical tolerance); if they are infeasible, the misfit of the rows is traded off in least squares. An inequality row is free on its feasible side (its slack s ≥ 0 absorbs the difference) and a least-squares row on its infeasible side (s = 0); an equality row is a least-squares row. Only the bounds on x and the signs of the slacks are hard restrictions.
+Please note that the rows of `A` are fitted *in least squares*, as in mclspl2: if the constraints are feasible within the numerical rank of `A`, they are met (up to the numerical tolerance); if they are infeasible, the misfit of the rows is traded off in least squares. An inequality row is free on its feasible side (its slack s ≥ 0 absorbs the difference) and a least-squares row on its infeasible side (s = 0); an equality row is a least-squares row. Only the bounds on x and the signs of the slacks are hard restrictions.
 
 ### Step 1: Bounded Least Squares
 
@@ -58,7 +58,7 @@ Step 1 of CLSP computes the unbounded estimate zhat0 = `A`_k⁺`b` (`model.zhat0
 zhat ∈ argmin ‖b − A_k z‖₂   subject to   lb ≤ x ≤ ub,   s ≥ 0
 ```
 
-by bounded-variable least squares (Lawson–Hanson, Stark–Parker), verified by the full KKT conditions, continued after `'iteration_limit'` passes (`model.zhat`, `model.status.step1`). The smallest residual norm ρ = ‖`b` − `A`_k·zhat‖₂ (`model.rho`) is 0 if the constraints are feasible (within the numerical range of `A`) and positive otherwise, i.e. ρ measures the infeasibility of the constraint system. The variables at a bound are reported in `model.fixed` (over z, i.e. x followed by s). See the [mclspl2 README](https://github.com/econcz/mclspl2 "Convex Least Squares Programming") for the details of the algorithm.
+by bounded-variable least squares (Lawson–Hanson, Stark–Parker), verified by the full KKT conditions, continued after `'iteration_limit'` passes (`model.zhat`, `model.status.step1`). The smallest residual norm ρ = ‖`b` − `A`_k·zhat‖₂ (`model.rho`) is 0 if the constraints are feasible (within the numerical range of `A`) and positive otherwise, i.e. ρ measures the infeasibility of the constraint system. The variables in the final working set of Step 1, i.e. fixed at a bound by the active-set method, are reported in `model.fixed` (over z, i.e. x followed by s). See the [mclspl2 README](https://github.com/econcz/mclspl2 "Convex Least Squares Programming") for the details of the algorithm.
 
 ### Step 2: Convex Correction
 
@@ -455,13 +455,13 @@ canonical matrix [`A_ub` | I; `A_eq` | 0] and right-hand side [`b_ub`; `b_eq`] (
 bounds on x as applied (−`Inf`/`Inf` if unbounded), as passed to CLSP (one pair per variable), and the sign restriction of the slacks.
 
 `model.rho`, `model.residual`<br>
-smallest residual norm ‖`b` − w*‖₂ under the bounds (0 for feasible constraints; `NaN` if `final` is `false`) and residual norm ‖`b` − `A``z`‖₂ of the returned z.
+smallest residual norm ‖`b` − w*‖₂ under the bounds (0 if the constraints are feasible within the numerical rank of `A`, i.e. on the system retained by the cutoff `rcond`; the original constraints can be feasible with ρ > 0, see Limitations; `NaN` if `final` is `false`) and residual norm ‖`b` − `A``z`‖₂ of the returned z.
 
 `model.status` : *struct*<br>
 statuses of the last solve: `step1`, `rho`, `final`, `solver`, `polish`, `tol_v`, `kkt_error`, `scale`, `bound_error`, `eq_error` (Example 5).
 
 `model.fixed`, `model.fixed_at`, `model.rank`, `model.sv_discarded`<br>
-components of z at a bound at the end of the first step and the pass of fixing, effective rank of `A`·`Z`, and discarded singular values.
+components of z in the final working set of the first step (fixed at a bound; a free component can also end at a bound: with `A_eq` = I₂, `b_eq` = (2, 1) and bounds (0, 2), x = (2, 1) with no component fixed) and the pass of fixing, effective rank of `A`·`Z`, and discarded singular values.
 
 `model.kappaC`, `model.kappaB`, `model.kappaA`<br>
 spectral κ() for the constraint rows, for *B* = `A`*C_canon*⁺ and for `A` (without model rows, `A` consists of the constraint rows only).
@@ -502,8 +502,9 @@ mlppinvl2 issues no warnings of its own: the warnings of a fit come from mclspl2
 
 ## Limitations
 
-- **The objective is not optimized.** `'c'` is accepted for API parity with pylppinv but is not used: for feasible constraints, LPPinv returns the minimum-norm feasible point (α = 1), not an optimal vertex of the LP (Example 1). For the LP optimum, use an LP solver.
+- **The objective is not optimized.** `'c'` is accepted for API parity with pylppinv but is not used: for constraints feasible within the numerical rank of `A`, LPPinv returns the minimum-norm feasible point (α = 1), not an optimal vertex of the LP (Example 1). For the LP optimum, use an LP solver.
 - **Soft constraint rows.** The inequality and equality rows are least-squares rows: for infeasible constraints, they are traded off against each other and are not met exactly (Example 2); a hard-constraint mode is not implemented in mclspl2. Only the bounds on x and the signs of the slacks are enforced exactly. A large row weight approximates a hard row at the cost of a larger κ(`A`).
+- **Numerical rank.** A direction of `A` discarded by the cutoff `rcond` is treated as an exact zero, so that a feasible but ill-conditioned system can be returned with ρ > 0: with `A_eq` = diag(1, 10⁻⁹) and `b_eq` = (1, 2), the default fit is x = (1, 0) with ρ = 2 and the status *'optimal'*, although x = (1, 2·10⁹) is feasible (here, `'rcond', 0` or `'scale', true` recovers it, with other implications for other data). Check the residuals of the original rows: of the equalities, and the positive parts of the violations of the inequalities.
 - **The norm includes the slacks.** The minimum-norm selection of Step 2 (α = 1) minimizes ‖x‖² + ‖s‖², not ‖x‖² alone, so the result depends on how the inequality rows are scaled (LPPinv does not pass `'scale'`).
 - **Numerical range.** All steps use `A`_k, so a singular value below the cutoff `rcond` is treated as an exact zero, and ρ is the smallest residual only within the numerical range of `A`.
 - **Accuracy of Step 2.** The second step is solved exactly by the dual Newton method of mclspl2 and verified to the tolerance tol_v = sqrt(`tolerance`) · s_u; when |zhat0| exceeds |z| by about 1/eps, the result is optimal only on its face (a limit of double precision).
