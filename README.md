@@ -15,7 +15,7 @@ LPPinv is intended for **underdetermined**, **ill-posed** and **infeasible** lin
 
 The objective `'c'` is accepted for compatibility with rlppinv and pylppinv but is **not optimized**. Even when the constraints are feasible, the minimum-norm estimate need not attain the LP optimum (see [Example 1](#1-lppinv-vs-an-lp-solver)).
 
-Version 1.1.1 follows the R package [rlppinv](https://cran.r-project.org/package=rlppinv) 3.1.0 and the Python package [pylppinv](https://github.com/econcz/pylppinv) 5.1.0 at α = 1. Its estimator is [mclspl2](https://github.com/econcz/mclspl2) 1.1.1, the toolbox-free counterpart of Stata's `clspl2`. Like [LPPinv.jl](https://github.com/econcz/LPPinv.jl) 1.0.0 and [Stata's `lppinvl2`](https://github.com/econcz/stata-lppinvl2) 2.1.0, it checks each row and variable in its own units.
+Version 1.1.2 follows the R package [rlppinv](https://cran.r-project.org/package=rlppinv) 3.1.0 and the Python package [pylppinv](https://github.com/econcz/pylppinv) 5.1.0 at α = 1. Its estimator is [mclspl2](https://github.com/econcz/mclspl2) 1.1.2, the toolbox-free counterpart of Stata's `clspl2`. Like [LPPinv.jl](https://github.com/econcz/LPPinv.jl) 1.0.0 and [Stata's `lppinvl2`](https://github.com/econcz/stata-lppinvl2) 2.1.0, it checks each row and variable in its own units.
 
 The full version (every α, Optimization Toolbox) is [mlppinv](https://github.com/econcz/mlppinv). The [MATLAB-specific differences](#matlab-specific-differences) are listed below. All calculations use double precision. Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -34,15 +34,15 @@ The full version (every α, Optimization Toolbox) is [mlppinv](https://github.co
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
 - [MATLAB-Specific Differences](#matlab-specific-differences)
-- [What's New in 1.1.1](#whats-new-in-111)
+- [What's New in 1.1.2](#whats-new-in-112)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [Bibliography](#bibliography) · [License](#license)
 
 ## Installation
 
-In MATLAB, install mlppinvl2 from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185409-mlppinvl2) (Add-Ons › Get Add-Ons) or by opening `mlppinvl2.mltbx` from the [latest release](https://github.com/econcz/mlppinvl2/releases/latest); either way, mclspl2 is installed as well. The conda channel ilyabolotov has the package `matlab-mlppinvl2` (`conda install -c ilyabolotov matlab-mlppinvl2`), with its dependencies. In GNU Octave, run `pkg install https://github.com/econcz/mclspl2/releases/download/v1.1.1/mclspl2-1.1.1.tar.gz`, then `pkg install https://github.com/econcz/mlppinvl2/releases/download/v1.1.1/mlppinvl2-1.1.1.tar.gz` and `pkg load mlppinvl2`.
+In MATLAB, install mlppinvl2 from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185409-mlppinvl2) (Add-Ons › Get Add-Ons) or by opening `mlppinvl2.mltbx` from the [latest release](https://github.com/econcz/mlppinvl2/releases/latest); either way, mclspl2 is installed as well. The conda channel ilyabolotov has the package `matlab-mlppinvl2` (`conda install -c ilyabolotov matlab-mlppinvl2`), with its dependencies. In GNU Octave, run `pkg install https://github.com/econcz/mclspl2/releases/download/v1.1.2/mclspl2-1.1.2.tar.gz`, then `pkg install https://github.com/econcz/mlppinvl2/releases/download/v1.1.2/mlppinvl2-1.1.2.tar.gz` and `pkg load mlppinvl2`.
 
-To use a copy of the source instead, place mlppinvl2 and [mclspl2](https://github.com/econcz/mclspl2) 1.1.1 in sibling directories. From the `mlppinvl2` directory, run:
+To use a copy of the source instead, place mlppinvl2 and [mclspl2](https://github.com/econcz/mclspl2) 1.1.2 in sibling directories. From the `mlppinvl2` directory, run:
 
 ```matlab
 addpath(fullfile(fileparts(pwd), 'mclspl2'))
@@ -136,7 +136,7 @@ LPPinv is therefore no substitute for an LP solver when the objective matters; i
 
 ## Quick Example
 
-Each example below is self-contained. The displayed outputs were produced with mlppinvl2 1.1.1 and mclspl2 1.1.1 on MATLAB R2026b (macOS arm64) and reproduced on MATLAB R2025b. The examples also run in GNU Octave 11.3, which uses different random numbers and display formatting.
+Each example below is self-contained. The displayed outputs were produced with mlppinvl2 1.1.2 and mclspl2 1.1.2 on MATLAB R2026b (macOS arm64) and reproduced on MATLAB R2025b. The examples also run in GNU Octave 11.3, which uses different random numbers and display formatting.
 
 The Quick Example and Example 5 use the same seed as the R examples. MATLAB, R and Octave draw different random data. Examples 1–4 use fixed data and reproduce the corresponding rlppinv and pylppinv estimates at α = 1 up to rounding.
 
@@ -661,7 +661,7 @@ The reliable way to check a fit programmatically is `model.status` (Example 5); 
 
 ## MATLAB-Specific Differences
 
-mlppinvl2 1.1.1 follows rlppinv 3.1.0 and pylppinv 5.1.0 at α = 1.
+mlppinvl2 1.1.2 follows rlppinv 3.1.0 and pylppinv 5.1.0 at α = 1.
 
 The differences are those of [mclspl2](https://github.com/econcz/mclspl2#matlab-specific-differences) (the exact dual Newton method of Step 2 without toolboxes, the continued active set of Step 1, value semantics, 1-based indices) and the following:
 
@@ -682,7 +682,9 @@ All working sets and the `step1`, `rho`, `final` and `polish` statuses agreed. R
 
 On the same double-precision inputs, pylppinv 5.1.0 produced the same fits and error classes. The largest absolute differences across the three runtimes were 6.6·10⁻¹³ for z and 1.5·10⁻¹⁴ for the residual norm. In the extreme-bound cases Python received floating-point infinity; a Python integer too large for a double is a distinct input (see `bounds` above).
 
-## What's New in 1.1.1
+## What's New in 1.1.2
+
+Version 1.1.2 republishes version 1.1.1 with the File Exchange metadata in the `.mltbx`: tags and a cover image; the code and the results are unchanged. The notes of versions 1.1.1, 1.1.0 and 1.0.0 follow.
 
 Version 1.1.1 adds the MATLAB package definition `resources/mpackage.json` (version, identifier, release compatibility and dependencies) for MATLAB Central File Exchange and the MATLAB Package Manager (`mpminstall`), a File Exchange badge and the installation from File Exchange, the GitHub release, conda and GNU Octave's `pkg`; the code and the results are unchanged. The notes of versions 1.1.0 and 1.0.0 follow.
 
@@ -701,7 +703,7 @@ Bolotov, I. (2025). CLSP: Linear Algebra Foundations of a Modular Two-Step Conve
 
 and the version of the package you used:
 
-mlppinvl2, version 1.1.1: Linear Programming via Regularized Least Squares [MATLAB package]. [https://github.com/econcz/mlppinvl2](https://github.com/econcz/mlppinvl2)
+mlppinvl2, version 1.1.2: Linear Programming via Regularized Least Squares [MATLAB package]. [https://github.com/econcz/mlppinvl2](https://github.com/econcz/mlppinvl2)
 
 ```bibtex
 @article{bolotov2025clsp,
@@ -718,7 +720,7 @@ mlppinvl2, version 1.1.1: Linear Programming via Regularized Least Squares [MATL
 
 @manual{mlppinvl2,
   title   = {{mlppinvl2}: Linear Programming via Regularized Least Squares},
-  note    = {MATLAB package version 1.1.1},
+  note    = {MATLAB package version 1.1.2},
   url     = {https://github.com/econcz/mlppinvl2}
 }
 ```
