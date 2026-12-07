@@ -1,11 +1,11 @@
 function test_mlppinvl2()
-%TEST_MLPPINVL2 Tests of mlppinvl2 1.0.0 (MATLAB and GNU Octave): a port of
+%TEST_MLPPINVL2 Tests of mlppinvl2 1.1.0 (MATLAB and GNU Octave): a port of
 %   the tests of rlppinv 3.1.0 (tests/testthat/test-lppinv.R, itself ported
 %   from the tests of pylppinv 5.1.0) at alpha = 1, with its fixtures
 %   (private/lp_cases.m: the random problems of pylppinv with their scipy
 %   BVLS and CLARABEL references). Also covers the Step 2 polish and row
 %   scale warning of LPPinv.jl 1.0.0 as well as regressions found during
-%   the release checks. Requires mclspl2 1.0.0 (a
+%   the release checks. Requires mclspl2 1.1.0 (a
 %   sibling folder is added automatically).
 here = fileparts(fileparts(mfilename('fullpath')));
 addpath(here); addpath(fullfile(fileparts(here), 'mclspl2'));
@@ -44,7 +44,7 @@ n = 0; fails = {};
     end
 close_ = @(a, b, tol) numel(a) == numel(b) && all(abs(a(:) - b(:)) <= tol);
 
-% 0. The interface of mclspl2 1.0.0 (rclsp 3.1.0)
+% 0. The interface of mclspl2 1.1.0 (rclsp 3.1.0)
 m = lp();
 check(isfield(m.status, 'retry') && ischar(m.status.retry) && ...
       isempty(m.status.retry), 'status.retry is empty');

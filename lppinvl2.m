@@ -29,9 +29,9 @@ function model = lppinvl2(varargin)
 %   least-squares compromise between the constraint rows for infeasible
 %   ones.
 %
-%   Version 1.0.0 of mlppinvl2 implements the methodology of rlppinv
+%   Version 1.1.0 of mlppinvl2 implements the methodology of rlppinv
 %   3.1.0 and pylppinv 5.1.0 (based on rclsp 3.1.0 and pyclsp 5.1.0) at
-%   alpha = 1 on mclspl2 1.0.0, without toolboxes (also in GNU Octave 11).
+%   alpha = 1 on mclspl2 1.1.0, without toolboxes (also in GNU Octave 11).
 %   Supply at least one complete constraint pair. Option names are
 %   case-sensitive character vectors or MATLAB string scalars. Omit an
 %   option to use its default; [] has the meaning listed for each option.
@@ -300,7 +300,7 @@ function model = lppinvl2(varargin)
 %   - a Step 2 that fell back to zhat (status.final = 'fallback:
 %     <reason>');
 %   - rows of a connected block of A that differ in scale by more than
-%     1e12 (the supported range of mclspl2 1.0.0, as of rclsp 3.1.0): the
+%     1e12 (the supported range of mclspl2 1.1.0, as of rclsp 3.1.0): the
 %     small rows are met only to the rounding of the large ones, also when
 %     the status is 'optimal' (check them, e.g. A_eq*model.x - b_eq, or
 %     measure the large and the small quantities in units closer to each
